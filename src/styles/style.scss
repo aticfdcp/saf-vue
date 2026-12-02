@@ -1,0 +1,175 @@
+@use "@coreui/coreui/scss/coreui" as * with (
+  $enable-deprecation-messages: false
+);
+@use "@coreui/chartjs/scss/coreui-chartjs";
+@use "vendors/simplebar";
+
+body {
+  background-color: var(--cui-tertiary-bg);
+}
+
+.wrapper {
+  width: 100%;
+  padding-inline: var(--cui-sidebar-occupy-start, 0) var(--cui-sidebar-occupy-end, 0);
+  will-change: auto;
+  @include transition(padding .15s);
+}
+
+.header > .container-fluid,
+.sidebar-header {
+  min-height: calc(4rem + 1px); // stylelint-disable-line function-disallowed-list
+}
+
+.sidebar-brand-full {
+  margin-left: 3px;
+}
+
+.sidebar-header {
+  .nav-underline-border {
+    --cui-nav-underline-border-link-padding-x: 1rem;
+    --cui-nav-underline-border-gap: 0;
+  }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    min-height: calc(4rem + 1px); // stylelint-disable-line function-disallowed-list
+  }
+}
+
+.sidebar-toggler {
+  margin-inline-start: auto;
+}
+
+.sidebar-narrow,
+.sidebar-narrow-unfoldable:not(:hover) {
+  .sidebar-toggler {
+    margin-inline-end: auto;
+  }
+}
+
+.header > .container-fluid + .container-fluid {
+  min-height: 3rem;
+}
+
+.footer {
+  min-height: calc(3rem + 1px); // stylelint-disable-line function-disallowed-list
+}
+
+@include color-mode(dark) {
+  body {
+    background-color: var(--cui-dark-bg-subtle);
+  }
+
+  .footer {
+    --cui-footer-bg: var(--cui-body-bg);
+  }
+}
+
+
+/*======================================*/
+/*=  ESTILOS PERSONALIZADOS PARA SGRF  =*/
+/*======================================*/
+.login-card {
+  background-image: 
+    linear-gradient(rgba(88, 86, 214, 0.45), rgba(88, 86, 214, 0.45)), /* Capa azul con transparencia */
+    url('@/assets/images/sgrf/login.webp');
+  background-size: cover;
+}
+
+.headercolor{
+  background-color: #323a49;
+  //background-color: var(--cui-border-color);
+  color:white;
+}
+
+.checkcolor{
+  background-color: #feecc5;
+  //background-color: var(--cui-border-color);
+  color:rgb(0, 0, 0);
+}
+
+.space{
+  margin-top: -12px;
+  font-size: 12px;
+  color: #6e6e6e;
+}
+
+.total{
+  font-size: 25px;
+  font-weight: bold;
+}
+
+.folio{
+  font-size: 18px;
+  margin-bottom: 5px;
+}
+
+.headercolor .btn-close {
+  filter: invert(5); /* vuelve blanca la X */
+}
+.font{
+  color: white;
+}
+.btn-block { 
+  display: block; 
+  width: 100%; 
+}
+
+.form-control {
+  border:var(--cui-border-width) solid #afb2b8
+}
+
+.dropdown-item:hover{
+  background-color:var(--cui-secondary-bg-subtle)
+}
+
+.form-check-input{
+  border: var(--cui-border-width) solid #6e6e6e
+}
+
+/* Estado activo de la transición (entrada y salida) */
+.fade-slide-enter-active,
+.fade-slide-leave-active {
+  transition: all 0.3s ease-out;
+}
+
+/* Estado inicial al ENTRAR (se desplaza 15px desde la derecha) */
+.fade-slide-enter-from {
+  opacity: 0;
+  transform: translateX(15px);
+}
+
+/* Estado final al SALIR (se desplaza 15px hacia la izquierda) */
+.fade-slide-leave-to {
+  opacity: 0;
+  transform: translateX(-15px);
+}
+
+/* El selector .btn asegura la especificidad frente a los estilos de CoreUI */
+.custom-hover-btn.btn:hover {
+  color: #ffffff !important;            /* Color del texto */
+}
+
+.input-invisible {
+  appearance: none;
+  -webkit-appearance: none;
+
+  background: transparent;
+  border: none;
+  border-bottom: 1px transparent;
+  padding: 0;
+  margin: 0;
+
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  width: auto;
+  cursor: text;
+}
+
+.label-text{
+  margin-top: 6px;    
+  margin-bottom: 10px;
+  display: block;
+}
