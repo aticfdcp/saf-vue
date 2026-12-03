@@ -25,7 +25,7 @@ export const useAuthStore = defineStore('auth', {
       this.loading = true
       try {
         const { data } = await authService.login(credentials)
-        if (data.user != "0") {
+        if (data.correo !== "0") {
           this.token = data.token
           this.expiresAt = data.expiresAt
           this.nombre = data.nombre

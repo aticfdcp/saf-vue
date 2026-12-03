@@ -83,6 +83,8 @@ import {
   cilXCircle,
   cilPlus,
   cilAccountLogout,
+  cilCheckAlt,
+  cilX,
 } from '@coreui/icons'
 
 export const iconsSet = Object.assign(
@@ -145,6 +147,8 @@ export const iconsSet = Object.assign(
     cilXCircle,
     cilPlus,
     cilAccountLogout,
+    cilCheckAlt,
+    cilX,
   },
   {
     cifUs,

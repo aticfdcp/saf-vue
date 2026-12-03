@@ -103,13 +103,13 @@ const loginRequest = reactive({
 // 5. FUNCIONES DE NAVEGACIÓN
 // ============================================================================
 const onSubmit = async () => {
-  console.log(loginRequest)
   
   errors.value = null // limpiar error previo
 
   const resultLogin = await login(loginRequest)
+  console.log(resultLogin)
   
-  if (resultLogin.user != 0) {
+  if (resultLogin.correo !== "0") {
     router.push({ name: 'Dashboard' })
   } else {
     errors.value = 'Usuario o contraseña incorrectos'
