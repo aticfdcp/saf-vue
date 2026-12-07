@@ -34,37 +34,21 @@ export default [
   },
   {
     component: 'CNavGroup',
-    name: 'Carpetas',
-    to: '/components',
+    name: 'Admin',
+    to: '/dashboard',
     icon: 'cil-puzzle',
     items: [
       {
         component: 'CNavItem',
-        name: 'Accordion',
-        to: '/components/accordion',
+        name: 'Resoluciones',
+        to: '/resolucion',
       },
       {
         component: 'CNavItem',
-        name: 'Alerts',
-        to: '/components/alerts',
+        name: 'Unidades',
+        to: '/entidades',
       },
     ],
   },
-  {
-    component: 'CNavGroup',
-    name: 'Forms',
-    to: '/forms',
-    icon: 'cil-notes',
-    items: [
-      {
-        component: 'CNavItem',
-        name: 'Validation',
-        to: '/forms/validation',
-      },
-    ],
-  },
-  {
-    component: 'CNavTitle',
-    name: 'Extras',
-  },
+
 ]

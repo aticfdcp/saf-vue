@@ -38,6 +38,7 @@
     "simplebar-vue": "^2.4.2",
     "sweetalert2": "^11.26.26",
     "vue": "^3.5.43",
+    "vue-pdf-embed": "^2.1.7",
     "vue-router": "^5.3.1"
   },
   "devDependencies": {

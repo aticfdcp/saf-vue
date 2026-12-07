@@ -53,12 +53,14 @@ export const useEntidad = () => {
     listaEntidad.value = []
     try {
       const lista = await getEntidadService()
+      console.log(lista.data)
       listaEntidad.value = lista.data.map(item => ({
         idEntidad: item.idEntidad,
         nombre:item.nombre,
         sigla:item.sigla,
         tipo:item.tipo,
-        token:item.token
+        token:item.token,
+        tramites:item.tramites
       }))
 
     } catch (errr) {

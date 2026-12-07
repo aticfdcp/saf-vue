@@ -24,6 +24,7 @@
 
 import { h, resolveComponent } from 'vue'
 import { createRouter, createWebHashHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/authStores'
 
 import DefaultLayout from '@/layouts/DefaultLayout'
 
@@ -34,13 +35,14 @@ import DefaultLayout from '@/layouts/DefaultLayout'
 const routes = [
   {
     path: '/',
-    name:'inicio',
+    name: 'inicio',
     component: () => import('@/views/pages/Saf.vue'),
   },
   {
     path: '/home',
     name: 'Home',
     component: DefaultLayout,
+    meta: { requiresAuth: true },
     redirect: '/dashboard',
     children: [
       {
@@ -147,6 +149,24 @@ const router = createRouter({
     // always scroll to top
     return { top: 0 }
   },
+})
+router.beforeEach(async (to) => {
+  console.log('➡️ TO:', to.name)
+  const auth = useAuthStore()
+  const token = auth.token || localStorage.getItem('token')
+  /*if (token && !auth.user) {
+    auth.fetchUser()
+  }*/
+  
+  if (to.meta.requiresAuth && !token) {
+    return { name: 'Login' }
+  }
+
+  if (to.name === 'Login' && token) {
+    return { name: 'Dashboard' }
+  }
+
+  return true
 })
 
 export default router
