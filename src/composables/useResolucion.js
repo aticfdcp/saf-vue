@@ -4,7 +4,11 @@ import { useRouter } from 'vue-router'
 import { useAlert } from '@/composables/useAlert'
 const { confirm, error, success } = useAlert()
 
-import { getListaResolucionService, agregarResolucionService } from '@/services/resolucionService'
+import {getResolucionPublicoService,getResolucionService, getListaResolucionGestionService, agregarResolucionService } from '@/services/resolucionService'
+
+import { API_FILE_IMG100 , API_FILE_PDF} from "@/env"
+const img100 = API_FILE_IMG100
+const pdf = API_FILE_PDF
 
 export const useResolucion = () => {
   const loadingResolucion = ref(false)
@@ -13,19 +17,19 @@ export const useResolucion = () => {
   const listaResolucion = ref([])
   const router = useRouter()
   const estado = reactive([])
-
+  const resolucion = ref(null)
   const agregarResolucionUse = async (value) => {
     loadingResolucion.value = true
     errorResolucion.value = null
     const request = {
       "idEntidad": value.idEntidad,
-      "idCarpeta": value.carpeta,
+      "idCarpeta": value.idCarpeta,
       "detalle": value.detalle,
       "descriptor": value.descriptor,
       "descripcion":value.descripcion,
-      "numero":value.numero,
+      "numero":value.numeroRes,
       "prefijo":value.prefijo,
-      "hoja":value.hoja,
+      "hoja":value.numeroHoja,
       "fecha":value.fecha,
       "archivo":value.archivo,
       "fisico":value.fisico
@@ -55,18 +59,79 @@ export const useResolucion = () => {
   }
 
 
-  const getListaResolucionUse = async() => {
+  const getListaResolucionGestionUse = async(value) => {
     loadingResolucion.value = true
     errorResolucion.value = null
     listaResolucion.value = []
     try {
-      const { data } = await getListaResolucionService()
+      const { data } = await getListaResolucionGestionService(value)
       listaResolucion.value = data.map(item => ({
-        idResolucion: item.idResolucion,
-        fecha: item.fecha,
-        archivo:item.archivo,
-        token: item.token
+        idResolucion:item.idResolucion,
+        imagen:img100 + item.archivo+'.jpg',
+        datos:{
+          resolucion:item.resolucion,
+          hojaRuta:item.hojaRuta,
+          fecha:item.fecha,
+          fechaLiteral:item.fechaLiteral,
+          entidad: item.entidad,
+          tipo:item.tipo,
+        },
+        detalle:{
+          detalle:item.detalle,
+          tramite:item.tramite,
+          fisico:item.fisico,
+        },
+        acciones:{
+          token:item.token
+        }
       }))
+    } catch (errr) {
+      errorResolucion.value = errr
+      throw errr
+    } finally {
+      loadingResolucion.value = false
+    }
+  }
+
+  const getResolucionUse = async(value) => {
+    loadingResolucion.value = true
+    errorResolucion.value = null
+    resolucion.value = null
+    try {
+      const { data } = await getResolucionService(value)
+      resolucion.value ={
+        idResolucion : data.idResolucion,
+        archivoUrl: pdf+data.archivo +'.pdf',
+        resolucion:data.resolucion,
+        tipo:data.tipo,
+        entidad:data.entidad,
+        fechaLiteral:data.fechaLiteral,
+        hojaRuta:data.hojaRuta,
+        detalle:data.detalle
+      } 
+    } catch (errr) {
+      errorResolucion.value = errr
+      throw errr
+    } finally {
+      loadingResolucion.value = false
+    }
+  }
+  const getResolucionPublicoUse = async(value) => {
+    loadingResolucion.value = true
+    errorResolucion.value = null
+    resolucion.value = null
+    try {
+      const { data } = await getResolucionPublicoService(value)
+      resolucion.value ={
+        idResolucion : data.idResolucion,
+        archivoUrl: pdf+data.archivo +'.pdf',
+        resolucion:data.resolucion,
+        tipo:data.tipo,
+        entidad:data.entidad,
+        fechaLiteral:data.fechaLiteral,
+        hojaRuta:data.hojaRuta,
+        detalle:data.detalle
+      } 
     } catch (errr) {
       errorResolucion.value = errr
       throw errr
@@ -78,7 +143,10 @@ export const useResolucion = () => {
 
   return {
     agregarResolucionUse,
-    getListaResolucionUse,
+    getListaResolucionGestionUse,
+    getResolucionUse,
+    getResolucionPublicoUse,
+    resolucion,
     listaResolucion,
     loadingResolucion,
     errorResolucion,

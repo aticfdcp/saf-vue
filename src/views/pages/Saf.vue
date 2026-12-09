@@ -1,4 +1,3 @@
-
 <template>
   <CContainer fluid class="min-vh-100 d-flex flex-column hero-bg">
 
@@ -34,12 +33,8 @@
               <CInputGroupText class="border-0 bg-transparent ps-4">
                 <i class="bi bi-search search-icon fs-5"></i>
               </CInputGroupText>
-              <CFormInput
-                v-model="busqueda"
-                placeholder="Buscar resoluciones, documentos..."
-                class="border-0 shadow-none py-3 bg-transparent"
-                aria-label="Buscar resoluciones"
-              />
+              <CFormInput v-model="busqueda" placeholder="Buscar resoluciones, documentos..."
+                class="border-0 shadow-none py-3 bg-transparent" aria-label="Buscar resoluciones" />
               <CInputGroupText class="border-0 bg-transparent pe-4">
                 <i class="bi bi-mic-fill fs-5 mic-icon"></i>
               </CInputGroupText>
@@ -47,17 +42,16 @@
           </div>
 
           <div class="d-flex justify-content-center gap-3 mt-4 flex-wrap">
-            <CButton type="submit" class="rounded-pill px-4 py-2 shadow-sm action-btn primary-action">
+            <CButton type="submit" class="rounded-pill px-4 py-2 shadow-sm action-btn primary-action"
+              :disabled="cargando">
               <i class="bi bi-search me-2"></i>
-              Buscar
-            </CButton>
-            <CButton class="rounded-pill px-4 py-2 action-btn outline-action"
-              @click="router.push('/busqueda-avanzada')">
-              <i class="bi bi-sliders me-2"></i>
-              Búsqueda avanzada
+              {{ cargando ? "Buscando..." : "Buscar" }}
             </CButton>
           </div>
         </CForm>
+        <div v-if="error" class="text-danger text-center mt-3">
+          {{ error }}
+        </div>
 
       </CCol>
     </CRow>
@@ -75,8 +69,24 @@
   </CContainer>
 </template>
 
-<style scoped>
 
+<script setup>
+import { useRouter } from 'vue-router'
+import { useSearch } from "@/composables/useSearch"
+
+import 'bootstrap-icons/font/bootstrap-icons.css'
+
+const router = useRouter()
+
+const { busqueda, buscar, cargando, error } = useSearch()
+
+const login = () => {
+  router.push({ name: 'Authentication' })
+}
+
+</script>
+
+<style scoped>
 /* Fondo general */
 .hero-bg {
   background-color: #f4f6f9;
@@ -229,27 +239,4 @@
     letter-spacing: 1.3px;
   }
 }
-
 </style>
-
-
-<script setup>
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-import 'bootstrap-icons/font/bootstrap-icons.css'
-
-const router = useRouter()
-const busqueda = ref('')
-
-const buscar = () => {
-  if (!busqueda.value.trim()) return
-
-  console.log('Buscar:', busqueda.value)
-  // Aquí conectarás tu servicio de búsqueda
-}
-
-const login = () => {
-  router.push({ name: 'Authentication' })
-}
-
-</script>

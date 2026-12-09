@@ -22,7 +22,6 @@ export const useEntidad = () => {
       "tipo": value.tipo,
       "sigla": value.sigla.trim().toUpperCase(),
     }
-    console.log(request)
     const resultAlert = await confirm('Agregar Entidad', 'Desea Agregar la entidad '+request.nombre+' ??', '')
     if (resultAlert.isConfirmed) {
       try {
@@ -53,7 +52,6 @@ export const useEntidad = () => {
     listaEntidad.value = []
     try {
       const lista = await getEntidadService()
-      console.log(lista.data)
       listaEntidad.value = lista.data.map(item => ({
         idEntidad: item.idEntidad,
         nombre:item.nombre,

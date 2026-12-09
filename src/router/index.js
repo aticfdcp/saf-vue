@@ -39,6 +39,17 @@ const routes = [
     component: () => import('@/views/pages/Saf.vue'),
   },
   {
+    path: "/resultados-busqueda",
+    name: "resultados-busqueda",
+    component: () => import("@/views/pages/ResultSearch.vue")
+  },
+  {
+    path: "/detalle-resolucion/:idResolucion",
+    name: "detalle-resolucion",
+    component: () => import("@/views/pages/DetalleView.vue"),
+    props: true
+  },
+  {
     path: '/home',
     name: 'Home',
     component: DefaultLayout,
@@ -71,6 +82,13 @@ const routes = [
             path: 'lista',
             name: 'Lista',
             component: () => import('@/views/resolucion/ListaView.vue'),
+          },
+          {
+            path: 'detalle/:idResolucion',
+            name: 'DetalleSaf',
+            meta: { title: 'Detalle' },
+            component: () => import('@/views/resolucion/DetalleView.vue'),
+            props: true
           },
         ],
       },
@@ -157,7 +175,7 @@ router.beforeEach(async (to) => {
   /*if (token && !auth.user) {
     auth.fetchUser()
   }*/
-  
+
   if (to.meta.requiresAuth && !token) {
     return { name: 'Login' }
   }

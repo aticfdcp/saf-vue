@@ -7,60 +7,59 @@
       <CCard>
         <!-- Cabecera de la lista  -->
         <CCardHeader class="headercolor justify-content-between align-items-center">
-          <CIcon icon="cil-list" size="lg" class="me-2 text-light" />
-          <label class="mb-0 fs-6 text-white">Resoluciones</label>
+          <CRow>
+            <CCol :xs="12" :sm="9" :md="9" :lg="9">
+              <CIcon icon="cil-list" size="lg" class="me-2 text-light" />
+              <label class="mb-0 fs-6 text-white">RESOLUCIÓNES HONORABLE CONSEJO FACULTATIVO</label>
+            </CCol>
+            <CCol :xs="12" :sm="3" :md="3" :lg="3" class="text-end">
+              <CInputGroup size="sm">
+                <CInputGroupText class="headercolor" as="label">
+                  <i class="bi bi-calendar-event me-2"></i>Gestion :
+                </CInputGroupText>
+                <select class="form-select" v-model="gestion">
+                  <option v-for="n in total" :key="n" :value="inicio + n - 1">
+                    {{ inicio + n - 1 }}
+                  </option>
+                </select>
+              </CInputGroup>
+
+            </CCol>
+          </CRow>
         </CCardHeader>
         <!-- Cuerpo de la lista -->
         <CCardBody>
           <CRow class="table-responsive">
-            <DataTable :data="lista" :columns="columns" class="table table-striped"
-              :options="{ responsive: true, language: { search: 'Buscar:', lengthMenu: 'Mostrar _MENU_ registros' } }">
+            <DataTable :data="listaResolucion" :columns="columns" class="table table-striped" :options="tableOptions">
 
               <template #column-imagen="{ cellData }">
-                <CAvatar size="xl" :src="cellData.foto" :status="cellData.estado" />
+                <img :src="cellData" class="img-fluid " alt="...">
               </template>
 
               <template #column-datos="{ cellData }">
-                <div class="d-flex flex-column">
-                  <span class="fw-bold text-dark mb-1">
-                    {{ cellData.nombre }} {{ cellData.apellido }}
-                  </span>
-                  <div class="text-muted small d-flex align-items-center gap-2">
-                    <span><i class="bi bi-envelope me-2"></i>{{ cellData.email }}</span>
-                    <span>•</span>
-                    <span><i class="bi bi-phone me-2"></i>{{ cellData.celular }}</span>
-                  </div>
-                  <span class="badge bg-light text-secondary border mt-1 align-self-start" style="font-size: 0.75rem;">
-                    {{ info.idp }}: {{ cellData.idp }}
-                  </span>
+                <span>{{ cellData.resolucion }}</span>
+                <div class="small text-body-secondary text-nowrap">
+                  <span><strong>Hoja de Ruta : </strong>{{ cellData.hojaRuta }}</span><br>
+                  <span><strong> La paz, </strong>{{ cellData.fechaLiteral }}</span><br>
+                  <span><strong> {{ cellData.tipo }} </strong> de {{ cellData.entidad }}</span>
                 </div>
               </template>
 
               <!-- Estado del usuario -->
-              <template #column-estado="{ cellData }">
-                <CChip :color="cellData ? 'success' : 'danger'">
-                  <i :class="cellData ? 'bi bi-check-circle text-success' : 'bi bi-x-circle text-danger'"></i>{{
-                    cellData ?
-                      'Activo' : 'Inactivo' }}
-                </CChip>
+              <template #column-detalle="{ cellData }">
+                <span class="small">{{ cellData.detalle }}</span><br>
+                <div class="small text-body-secondary text-nowrap">
+                  <span><strong>{{ cellData.tramite }}</strong></span><br>
+                  <span><strong>Archibo : {{ cellData.fisico }}</strong></span><br>
+                </div>
               </template>
 
               <!-- Acciones y eventos para el Usuario -->
               <template #column-acciones="{ cellData }">
                 <CButtonGroup role="group" size="sm">
-                  <CButton color="secondary" variant="ghost" @click="getPerfil(cellData)">
-                    <i class="bi bi-person"></i>
-                    <span class="d-none d-md-inline"> Perfil</span>
-                  </CButton>
-
-                  <CButton color="secondary" variant="ghost" @click="getSolicitud(cellData)">
-                    <i class="bi bi-file-earmark"></i>
-                    <span class="d-none d-md-inline"> Solicitudes</span>
-                  </CButton>
-
-                  <CButton color="secondary" variant="ghost" @click="getRendicion(cellData)">
-                    <i class="bi bi-file-earmark-text"></i>
-                    <span class="d-none d-md-inline"> Rendiciones</span>
+                  <CButton color="secondary" variant="ghost" @click="getDetalle(cellData.token)">
+                    <i class="bi bi-clipboard me-2"></i>
+                    <span class="d-none d-md-inline">Detalle</span>
                   </CButton>
                 </CButtonGroup>
               </template>
@@ -86,6 +85,18 @@
           <CCol :xs="12" :sm="4" :md="4" :lg="4" class="text-center">
             <img :src="imagen" class="img-fluid rounded shadow-sm" style="max-height: 300px; object-fit: cover;"
               alt="Vista previa" />
+
+            <hr>
+            <CFormTextarea label="" v-model="resolucion.detalle" rows="10" required>
+            </CFormTextarea>
+            <div class="d-flex justify-content-between mt-2">
+              <small class="text-body-secondary">
+              </small>
+              <small class="text-body-secondary">
+                {{ resolucion.detalle?.length || 0 }}
+              </small>
+            </div>
+
           </CCol>
 
           <CCol :xs="12" :sm="8" :md="8" :lg="8">
@@ -126,7 +137,7 @@
               <CFormSelect v-model="resolucion.tramite">
                 <option :value="null">Seleccionar Tramite</option>
                 <option v-for="(tramite, index) in listaTramites" :key="index" :value="tramite.nombre">{{ tramite.nombre
-                  }}</option>
+                }}</option>
               </CFormSelect>
 
               <CInputGroupText v-if="listaCarpetas.length > 0" as="label" class="headercolor">
@@ -135,7 +146,7 @@
               <CFormSelect v-if="listaCarpetas.length > 0" v-model="resolucion.carpeta">
                 <option :value="null">Seleccionar Carpeta</option>
                 <option v-for="(carpeta, index) in listaCarpetas" :key="index" :value="carpeta.nombre">{{ carpeta.nombre
-                  }}</option>
+                }}</option>
               </CFormSelect>
 
               <CInputGroupText v-if="listaSeccion.length > 0" as="label" class="headercolor">
@@ -144,7 +155,7 @@
               <CFormSelect v-if="listaSeccion.length > 0" v-model="resolucion.seccion">
                 <option :value="null">Seleccionar Seccion</option>
                 <option v-for="(seccion, index) in listaSeccion" :key="index" :value="seccion.nombre">{{ seccion.nombre
-                  }}</option>
+                }}</option>
               </CFormSelect>
             </CInputGroup>
 
@@ -176,15 +187,6 @@
               <CFormInput type="text" v-model="resolucion.fisico" placeholder="Lugar Fisico Archivado " required />
             </CInputGroup>
 
-            <CFormTextarea label="Descriptor : " v-model="resolucion.detalle" rows="2" required>
-            </CFormTextarea>
-            <div class="d-flex justify-content-between mt-2">
-              <small class="text-body-secondary">
-              </small>
-              <small class="text-body-secondary">
-                {{ resolucion.detalle?.length || 0 }}
-              </small>
-            </div>
           </CCol>
 
         </CRow>
@@ -363,7 +365,7 @@
 // ============================================================================
 // 1. IMPORTACIONES
 // ============================================================================
-import { onMounted, onUnmounted, ref, reactive, computed } from 'vue'
+import { onMounted, onUnmounted, ref, reactive, computed, watch } from 'vue'
 import DataTable from 'datatables.net-vue3'
 import DataTablesCore from 'datatables.net-bs5'
 import { useAuthStore } from '@/stores/authStores'
@@ -388,7 +390,7 @@ import 'vue-pdf-embed/dist/styles/textLayer.css'
 const { setActions, clearActions } = useBreadcrumb()
 const { error, confirm, preguntar, dataLoading, close } = useAlert()
 const { getEntidadUse, agregarEntidadUse, listaEntidad } = useEntidad()
-const { agregarResolucionUse, listaResolucion } = useResolucion()
+const { getListaResolucionGestionUse, agregarResolucionUse, listaResolucion } = useResolucion()
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -405,6 +407,9 @@ const info = ref(auth.info)
 // 4. DECLARACIONES DE VARIABLES
 // ============================================================================
 const lista = ref([])
+const gestion = ref(new Date().getFullYear())
+const inicio = ref(2024)
+const total = (Number(gestion.value) - 2024) + 1
 const modalFile = ref(false)
 const modalDocumento = ref(false)
 const fileValid = ref(false)
@@ -421,11 +426,12 @@ const pageCount = ref(0)
 const imagen = ref('')
 const nombrePdf = ref('')
 
+
 const columns = [
-  { data: 'id', title: 'ID', width: '10%' },
-  { data: 'imagen', title: '', name: "imagen" },
-  { data: 'datos', title: 'Datos Personales', name: 'datos' },
-  { data: 'estado', title: 'Estado', name: 'estado', width: '10%' },
+  { data: 'idResolucion', title: 'ID', width: '10%' },
+  { data: 'imagen', title: '', name: "imagen", width: '10%' },
+  { data: 'datos', title: 'Resolucion', name: 'datos' },
+  { data: 'detalle', title: 'Detalle', name: 'detalle', width: '60%' },
   {
     data: 'acciones',
     title: 'Acciones',
@@ -435,6 +441,14 @@ const columns = [
     width: '25%'
   }
 ]
+const tableOptions = {
+  responsive: true,
+  order: [[0, 'desc']],
+  language: {
+    search: 'Buscar:',
+    lengthMenu: 'Mostrar _MENU_ registros'
+  }
+}
 
 const resolucion = reactive({
   numeroRes: 0,
@@ -458,7 +472,7 @@ const resolucion = reactive({
 // 5. FUNCIONES DE NAVEGACIÓN
 // ============================================================================
 
-const agregarResolucion = async() => {
+const agregarResolucion = async () => {
   resolucion.archivo = nombrePdf.value
   resolucion.idCarpeta = idCarpetaSeleccionada.value
   clickModalDocumento(false)
@@ -505,6 +519,13 @@ const clickModalFile = (value) => {
   modalFile.value = value
 }
 
+const getDetalle = (value) => {
+  router.push({
+    name: 'DetalleSaf',
+    params: { idResolucion: value }
+  })
+}
+
 const clickModalDocumento = (value) => {
   modalDocumento.value = value
 }
@@ -538,8 +559,9 @@ const uploadDocument = async () => {
       onSuccess: async (data) => {
         try {
           clickModalFile(false)
-          imagen.value = img800 + data + '.jpg'
-          nombrePdf.value = data
+          imagen.value = img800 + data.baseName + '.jpg'
+          nombrePdf.value = data.baseName
+          resolucion.detalle = data.textoPrimeraPagina
           clickModalDocumento(true)
         } catch (err) {
           errorMsg.value = 'Error al subir archivo: ' + err
@@ -646,18 +668,29 @@ const idCarpetaSeleccionada = computed(() => {
   return seccion?.idCarpeta ?? null
 })
 
+watch(gestion, async (nuevoAnio) => {
+  await resolucionGestion(nuevoAnio);
+})
+
+const resolucionGestion = async (anio) => {
+  dataLoading()
+  try {
+    await getListaResolucionGestionUse(anio)
+  } finally {
+    await close()
+  }
+}
+
 // ============================================================================
 // 6. CICLO DE VIDA DEL COMPONENTE
 // ============================================================================
 onMounted(async () => {
-  dataLoading()
-  try {
-    await getEntidadUse()
-  } finally {
-    await close()
-  }
+
+  resolucionGestion(gestion.value)
+  await getEntidadUse()
   getAction()
 })
+
 onUnmounted(() => {
   clearActions()
 })
